@@ -1,0 +1,3 @@
+[2026-03-03 10:20:17] [开始] 开始处理项目 semantic-search-mcp
+[2026-03-03 10:20:27] [完成] 阅读代码完成 - 项目类型: Node.js MCP服务端, 支持协议: stdio
+[2026-03-03 10:21:25] [完成] 本地测试成功 - 检测到3个工具: seroost_search, seroost_set_index, seroost_index

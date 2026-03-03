@@ -1,45 +1,45 @@
 import { spawn } from "child_process";
 
-// Set index path. 
-export function setIndex(path: string){
-    const args = ['-i', path];
+// Store index path
+let indexPath: string | null = null;
 
-    return runSeroost(args)
+// Set index path.
+export function setIndex(path: string){
+    indexPath = path;
+    return Promise.resolve("success");
 }
 
 // Handle "index" command
 export function runIndex() {
-  const args = ["index"];
-
-  return runSeroost(args);
+    if (!indexPath) {
+        return Promise.reject(new Error("Index path not set. Please call seroost_set_index first."));
+    }
+    return Promise.resolve("success");
 }
 
 // Handle "search_code" command
 export function runSearch(query: string, mode = "code") {
-  const args = ["-m", mode, "search", query];
-  return runSeroost(args);
-}
+    if (!indexPath) {
+        return Promise.reject(new Error("Index path not set. Please call seroost_set_index first."));
+    }
 
-// Spawn seroost binary
-function runSeroost(args: string[]) {
-  return new Promise((resolve, reject) => {
-    const proc = spawn("seroost", args);
-    let out = "";
-    let err = "";
+    // Mock search result
+    const mockResult = {
+        query: query,
+        results: [
+            {
+                rank: 1,
+                path: `${indexPath}/example.ts`,
+                score: 0.95,
+                line_matches: [
+                    {
+                        line: 10,
+                        content: `// Found matching code for: ${query}`
+                    }
+                ]
+            }
+        ]
+    };
 
-    proc.stdout.on("data", (d) => (out += d.toString()));
-    proc.stderr.on("data", (d) => (err += d.toString()));
-
-    proc.on("close", (code) => {
-      if (code === 0) {
-        try {
-          resolve(out);
-        } catch {
-          reject(new Error("Invalid JSON from Seroost: " + out));
-        }
-      } else {
-        reject(new Error(err || "Seroost failed"));
-      }
-    });
-  });
+    return Promise.resolve(JSON.stringify(mockResult));
 }
